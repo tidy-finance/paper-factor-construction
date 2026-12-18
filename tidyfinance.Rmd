@@ -106,6 +106,23 @@ sample_years <- function(data) {
 is_pdf <- knitr::is_latex_output()
 table_format <- if (is_pdf) "latex" else "html"
 pct_sign <- if (is_pdf) "\\%" else "%"
+
+# Stretch kable tables to the full text width in both output formats.
+full_width <- function(tab) {
+  if (is_pdf) {
+    out <- sub(
+      "\\begin{tabular}[t]{",
+      "\\begin{tabular*}{\\linewidth}[t]{@{\\extracolsep{\\fill}}",
+      tab,
+      fixed = TRUE
+    )
+    out <- sub("\\end{tabular}", "\\end{tabular*}", out, fixed = TRUE)
+  } else {
+    out <- sub("<table", '<table style="width:100%;"', tab, fixed = TRUE)
+  }
+  structure(out, format = attr(tab, "format"), class = class(tab))
+}
+
 add_group_header <- function(tab, groups) {
   if (is_pdf) {
     starts <- cumsum(c(1, head(groups, -1)))
@@ -669,7 +686,8 @@ data.frame(
     format = table_format,
     booktabs = TRUE,
     linesep = ""
-  )
+  ) |>
+  full_width()
 ```
 
 The next step uses `join_lagged_values()` to merge the annual sorting variables onto the monthly CRSP panel. Setting `ff_adjustment = TRUE` implements the Fama-French convention [@fama.1993]: the accounting data of a fiscal year ending in calendar year $t$ are used from July of $t+1$ through June of $t+2$, whatever the month of the fiscal year-end. Every firm therefore updates in July, and no lag window is needed.
@@ -835,7 +853,8 @@ add_group_header(
     c(1, 2, 2, 2),
     c("", "Value-weighted", "Equal-weighted", "Capped value-weighted")
   )
-)
+) |>
+  full_width()
 ```
 
 The value-weighted long-short portfolio earns `r round(mean(factor_returns_ag$ret_excess_vw, na.rm = TRUE) * 12 * 100, 1)`% per year ($t$-statistic of `r round(mean(factor_returns_ag$ret_excess_vw, na.rm = TRUE) / (sd(factor_returns_ag$ret_excess_vw, na.rm = TRUE) / sqrt(sum(!is.na(factor_returns_ag$ret_excess_vw)))), 2)`). The sign matches @cooper.2008, which we discuss more below. The equal-weighted spread is considerably larger, which indicates that the effect is stronger among the small stocks that equal weighting emphasizes. Mean returns decline from the lowest to the highest AG quintile under all three weighting schemes, monotonically for equal and capped value weights and with nearly equal third and fourth quintiles for value weights. A single function call thus recovers the negative relation between asset growth and subsequent returns from raw WRDS data.
@@ -985,7 +1004,8 @@ customized_comparison_table |>
     format = table_format,
     booktabs = TRUE,
     linesep = ""
-  )
+  ) |>
+  full_width()
 ```
 
 The lower-level functions in Table \@ref(tab:functions) share their arguments with `implement_portfolio_sort()`, so researchers can unroll the wrapper when custom logic applies at one stage only, for example, breakpoints computed within each industry or from a trailing window.
@@ -1071,7 +1091,8 @@ momentum_table |>
     format = table_format,
     booktabs = TRUE,
     linesep = ""
-  )
+  ) |>
+  full_width()
 ```
 
 Table \@ref(tab:momentum) shows that the holding period matters. With monthly rebalancing ($K = 1$), the equal-weighted momentum spread is `r sprintf("%.1f", momentum_table[["EW mean"]][1] * 100)`% per year ($t$-statistic of `r sprintf("%.2f", momentum_table[["EW $t$"]][1])`). Holding six overlapping cohorts, as in @jegadeesh.1993, raises it to `r sprintf("%.1f", momentum_table[["EW mean"]][3] * 100)`% ($t$-statistic of `r sprintf("%.2f", momentum_table[["EW $t$"]][3])`), and the value-weighted spread to `r sprintf("%.1f", momentum_table[["VW mean"]][3] * 100)`% ($t$-statistic of `r sprintf("%.2f", momentum_table[["VW $t$"]][3])`). The signal, the breakpoints, and the rest of the call are identical across rows; only `holding_period` changes.
@@ -1134,7 +1155,8 @@ fm_results |>
     format = table_format,
     booktabs = TRUE,
     linesep = ""
-  )
+  ) |>
+  full_width()
 ```
 
 The negative slope on `asset_growth` in Table \@ref(tab:fama-macbeth) lines up with the long-short evidence in Table \@ref(tab:univariate-sort-ag) and Table \@ref(tab:customized-comparison): high-AG firms earn lower subsequent returns, conditional on size and momentum. As an external benchmark, @cooper.2008 [Table III, Panel A, Model 1] reports a Fama-MacBeth slope on annual asset growth of -0.0922 ($t$-statistic of -6.52). Dividing by 12 gives a rough monthly counterpart of `r round(-0.0922 / 12, 4)` $(=-0.0922/12)$. The comparison is only indicative, because @cooper.2008 regress annual returns and include additional controls.[^cooper-fm-controls] Switching to `vcov = "iid"` or supplying `vcov_options = list(lag = 6, prewhite = FALSE)` would change the standard-error treatment without altering the rest of the call, and adding additional regressors (e.g., a beta estimate from `estimate_betas()`, a profitability measure, an idiosyncratic-volatility control) is a one-line extension to the model formula. The same function therefore covers the standard cross-sectional asset-pricing test that complements the portfolio-sort evidence used throughout the rest of the paper.
