@@ -465,7 +465,7 @@ portfolios_dependent <- cross_section |>
   dplyr::ungroup()
 ```
 
-```{r illustrate-portfolio-helper, fig.alt="Three scatterplots of a simulated cross-section showing univariate, independent bivariate, and dependent bivariate portfolio assignments, with asset-growth rank on the horizontal axis and size rank on the vertical axis.", echo=FALSE, fig.cap=paste0("Portfolio sort approaches illustrated on a simulated cross-section. Each panel plots simulated observations assigned to ", n_portfolio, " × ", n_portfolio, " portfolios based on asset growth rank (x-axis) and size rank (y-axis), both expressed as percentiles. Colors indicate portfolio cell assignment. The univariate sort (left) assigns portfolios on asset growth alone; the independent bivariate sort (center) assigns each dimension independently; the dependent bivariate sort (right) sorts on size first, then on asset growth within size groups."), fig.width=6.5, fig.height=3, fig.align="center", out.width="90%"}
+```{r illustrate-portfolio-helper, fig.alt="Three scatterplots of a simulated cross-section showing univariate, independent bivariate, and dependent bivariate portfolio assignments, with asset-growth rank on the horizontal axis and size rank on the vertical axis.", echo=FALSE, fig.cap=paste0("Portfolio sort approaches illustrated on a simulated cross-section. Each panel plots simulated observations assigned to ", n_portfolio, " × ", n_portfolio, " portfolios based on asset growth rank (x-axis) and size rank (y-axis), both expressed as percentiles. Colors indicate portfolio cell assignment. The univariate sort (left) assigns portfolios on asset growth alone; the independent bivariate sort (center) assigns each dimension independently; the dependent bivariate sort (right) sorts on size first, then on asset growth within size groups. Because the two variables are correlated, the independent sort yields cells of unequal size, whereas the dependent sort splits each size group evenly."), fig.width=6.5, fig.height=3, fig.align="center", out.width="90%"}
 common_theme <- list(
   scale_x_continuous(
     labels = scales::percent,
@@ -662,7 +662,7 @@ data.frame(
 ) |>
   knitr::kable(
     caption = paste0(
-      "Cross-sectional summary statistics for asset growth (winsorized at the 1st and 99th percentiles). The 'Pooled' column reports the statistic computed on the entire firm-year sample. The 'Yearly' columns summarize the time series of statistic values computed cross-sectionally year by year, taking the mean, minimum, and maximum across calendar years. N is the count of firm-year observations (pooled) or per-year observations (yearly columns). Sample: ",
+      "Cross-sectional summary statistics for asset growth (winsorized at the 1st and 99th percentiles). The 'Pooled' column reports the statistic computed on the entire firm-year sample. The 'Yearly' columns summarize the time series of statistic values computed cross-sectionally year by year, taking the mean, minimum, and maximum across calendar years. N is the count of firm-year observations (pooled) or per-year observations (yearly columns). The mean exceeds the median, reflecting the heavy right skew of asset growth. Sample: ",
       sample_years(drop_na(sorting_variable_data, asset_growth)),
       "."
     ),
@@ -699,7 +699,7 @@ The filter drops the first year, which only serves to compute growth rates, and 
 
 Figure \@ref(fig:ag-percentiles) shows the 33rd, 50th, and 66th cross-sectional percentiles of asset growth over time in the resulting panel; both the median and the dispersion across firms vary substantially over the sample.
 
-```{r ag-percentiles, fig.alt="Time-series line plot of the 33rd, 50th, and 66th percentiles of cross-sectional asset growth, expressed as annual percentage growth in total assets.", fig.cap=paste0("Selected percentiles (33rd, 50th, 66th) of cross-sectional asset growth over time. The y-axis reports annual growth in total assets in percent. Sample: ", sample_years(drop_na(sorting_data)), "."), fig.width=6.5, fig.height=3, out.width="100%", echo=FALSE}
+```{r ag-percentiles, fig.alt="Time-series line plot of the 33rd, 50th, and 66th percentiles of cross-sectional asset growth, expressed as annual percentage growth in total assets.", fig.cap=paste0("Selected percentiles (33rd, 50th, 66th) of cross-sectional asset growth over time. The y-axis reports annual growth in total assets in percent. Both the median and the dispersion across firms vary substantially over the sample. Sample: ", sample_years(drop_na(sorting_data)), "."), fig.width=6.5, fig.height=3, out.width="100%", echo=FALSE}
 plot_data <- sorting_data |>
   drop_na() |>
   group_by(date) |>
@@ -810,7 +810,7 @@ univariate_sort_table <- bind_rows(
 raw_table <- univariate_sort_table |>
   knitr::kable(
     caption = paste0(
-      "Time-series averages of annualized monthly excess returns for asset growth quintile portfolios. Portfolios are formed annually in July using NYSE breakpoints. Means are annualized (multiplied by 12). The $t$-statistic tests whether the mean monthly excess return differs from zero. Capped value-weighted caps market capitalization at the 80th percentile of NYSE stocks. The L/S row is the long-short portfolio (bottom minus top quintile). Sample: ",
+      "Time-series averages of annualized monthly excess returns for asset growth quintile portfolios. Portfolios are formed annually in July using NYSE breakpoints. Means are annualized (multiplied by 12). The $t$-statistic tests whether the mean monthly excess return differs from zero. Capped value-weighted caps market capitalization at the 80th percentile of NYSE stocks. The L/S row is the long-short portfolio (bottom minus top quintile). Mean returns decline from the lowest to the highest asset growth quintile, so the long-short portfolio earns a positive premium. Sample: ",
       sample_years(drop_na(portfolio_returns)),
       "."
     ),
@@ -977,7 +977,7 @@ Table \@ref(tab:customized-comparison) decomposes the customized premium into tw
 customized_comparison_table |>
   knitr::kable(
     caption = paste0(
-      "Comparison of long-short asset growth returns across three specifications and two sensitivity checks of the baseline. The baseline is a univariate sort with NYSE breakpoints and no filters. The bivariate-only specification adds a dependent bivariate sort on size to the baseline but otherwise keeps the same universe and breakpoints. The customized specification adds the filter set (financials, utilities, non-positive earnings) and a 20", pct_sign, " size threshold on the breakpoints. The last two rows change one choice of the baseline: a 7-to-18-month lag window instead of the Fama-French timing, and a cap at the 80th percentile of all stocks instead of NYSE stocks. All rows use annual July rebalancing; means are annualized value-weighted (VW) and capped value-weighted (VWC) excess returns. Sample: ",
+      "Comparison of long-short asset growth returns across three specifications and two sensitivity checks of the baseline. The baseline is a univariate sort with NYSE breakpoints and no filters. The bivariate-only specification adds a dependent bivariate sort on size to the baseline but otherwise keeps the same universe and breakpoints. The customized specification adds the filter set (financials, utilities, non-positive earnings) and a 20", pct_sign, " size threshold on the breakpoints. The last two rows change one choice of the baseline: a 7-to-18-month lag window instead of the Fama-French timing, and a cap at the 80th percentile of all stocks instead of NYSE stocks. All rows use annual July rebalancing; means are annualized value-weighted (VW) and capped value-weighted (VWC) excess returns. Across the three main specifications, the spread has the sign of the negative asset growth premium, but its size and significance depend on the construction choices. Sample: ",
       sample_years(drop_na(factor_returns_ag)),
       "."
     ),
@@ -1063,7 +1063,7 @@ momentum_table <- momentum_returns |>
 momentum_table |>
   knitr::kable(
     caption = paste0(
-      "Long-short momentum returns with staggered rebalancing. Stocks are sorted into deciles on their lagged six-month return ($J = 6$) using NYSE breakpoints, and each monthly cohort is held for $K$ months; $K = 1$ is monthly rebalancing. The long-short portfolio buys the top decile (winners) and sells the bottom decile (losers). Means are annualized equal-weighted (EW) and value-weighted (VW) excess returns. Sample: ",
+      "Long-short momentum returns with staggered rebalancing. Stocks are sorted into deciles on their lagged six-month return ($J = 6$) using NYSE breakpoints, and each monthly cohort is held for $K$ months; $K = 1$ is monthly rebalancing. The long-short portfolio buys the top decile (winners) and sells the bottom decile (losers). Means are annualized equal-weighted (EW) and value-weighted (VW) excess returns. Only the holding period differs across rows, and it changes the size of the momentum premium. Sample: ",
       sample_years(drop_na(momentum_returns$factor_returns[[1]])),
       "."
     ),
@@ -1126,7 +1126,7 @@ fm_results |>
   ) |>
   knitr::kable(
     caption = paste0(
-      "Fama-MacBeth regression of monthly excess returns on lagged asset growth, lagged log market capitalization, and lagged six-month momentum. Coefficients are time-series averages of monthly cross-sectional OLS estimates; standard errors are Newey and West (1987) with first-order vector autoregressive prewhitening and the automatic bandwidth of Newey and West (1994). The intercept and slopes on the right-hand-side variables are reported on the monthly scale. Sample: ",
+      "Fama-MacBeth regression of monthly excess returns on lagged asset growth, lagged log market capitalization, and lagged six-month momentum. Coefficients are time-series averages of monthly cross-sectional OLS estimates; standard errors are Newey and West (1987) with first-order vector autoregressive prewhitening and the automatic bandwidth of Newey and West (1994). The intercept and slopes on the right-hand-side variables are reported on the monthly scale. The negative slope on asset growth matches the portfolio-sort evidence after controlling for size and momentum. Sample: ",
       sample_years(fm_data),
       "."
     ),
