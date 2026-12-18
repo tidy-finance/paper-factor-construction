@@ -9,9 +9,8 @@ _render-test*
 _rt.*
 RJwrapper.*
 tidyfinance.tex
-tidyfinance.html
 tidyfinance.R
-# tidyfinance.pdf is the built R Journal article PDF (rjtools output) — tracked for review
+# tidyfinance.pdf and tidyfinance.html are the built R Journal article (rjtools output) — tracked for review
 tidyfinance_files/
 _render-test_files/
 figure/
