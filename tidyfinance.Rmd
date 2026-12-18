@@ -608,7 +608,7 @@ sorting_variable_data <- compustat_annual |>
 
 The call relies on two silent defaults: `max_lag` falls back to `lag` (here one year), so only the single observation exactly one year before each row is eligible; `ff_adjustment = FALSE`, so the look-back is the plain calendar window.
 
-`sorting_variable_data` contains one observation per firm-year, the natural unit for cross-sectional analysis of annual accounting variables. Asset growth is heavily right-skewed: a small number of firms with dramatic balance-sheet expansions generate extreme positive values. Table \@ref(tab:ag-summary) reports the pooled cross-sectional summary alongside the time-series average, minimum, and maximum of the corresponding statistic computed cross-sectionally each year.^[The pooled count of `r format(sum(!is.na(sorting_variable_data$asset_growth)), big.mark = ",")` firm-years is below the `r format(nrow(compustat_annual), big.mark = ",")` downloaded in Section [4](#sec:ag) because asset growth needs total assets in both the current fiscal year and the one exactly twelve months earlier; firm-years with missing total assets, each firm's first year, and gaps or changes in fiscal year-end all drop out.] We obtain both views with `create_summary_statistics()`, a \CRANpkg{tidyfinance} helper that returns the standard set of cross-sectional summary statistics for a variable: applied to the pooled (winsorized) sample for the first column and grouped by calendar year for the next three. Table \@ref(tab:ag-summary) assembles the two computations side by side.
+`sorting_variable_data` contains one observation per firm-year, the natural unit for cross-sectional analysis of annual accounting variables. Asset growth is heavily right-skewed: a small number of firms with dramatic balance-sheet expansions generate extreme positive values. Table \@ref(tab:ag-summary) reports the pooled cross-sectional summary alongside the time-series average, minimum, and maximum of the corresponding statistic computed cross-sectionally each year.^[The pooled count of `r format(sum(!is.na(sorting_variable_data$asset_growth)), big.mark = ",")` firm-years is below the `r format(nrow(compustat_annual), big.mark = ",")` downloaded because asset growth needs total assets in both the current fiscal year and the one exactly twelve months earlier; firm-years with missing total assets, each firm's first year, and gaps or changes in fiscal year-end all drop out.] We obtain both views with `create_summary_statistics()`, a \CRANpkg{tidyfinance} helper that returns the standard set of cross-sectional summary statistics for a variable: applied to the pooled (winsorized) sample for the first column and grouped by calendar year for the next three. Table \@ref(tab:ag-summary) assembles the two computations side by side.
 
 ```{r ag-summary-prep}
 pooled_stats <- sorting_variable_data |>
@@ -695,7 +695,7 @@ sorting_data <- crsp_monthly |>
   filter(date >= date_start + months(12) + months(18))
 ```
 
-The filter drops the first year, which only serves to compute growth rates, and the following 18 months, in which the lagged signal is not yet available. The columns `siccd` and `ib` support the sample filters in Section [4](#sec:ag).
+The filter drops the first year, which only serves to compute growth rates, and the following 18 months, in which the lagged signal is not yet available. The columns `siccd` and `ib` support the sample filters.
 
 Figure \@ref(fig:ag-percentiles) shows the 33rd, 50th, and 66th cross-sectional percentiles of asset growth over time in the resulting panel; both the median and the dispersion across firms vary substantially over the sample.
 
@@ -847,7 +847,7 @@ The baseline specification above takes nearly every package default and runs a u
 
 We adopt a specification that combines, in a single call to `implement_portfolio_sort()`, the universe restrictions and breakpoint conventions used in many empirical studies: exclude financials and utilities, exclude firms with non-positive earnings, ignore the smallest 20% of NYSE-listed firms when computing breakpoints, form quintiles on AG within size buckets, use NYSE-only breakpoints, rebalance annually in July, and require at least ten constituents per portfolio.
 
-Bivariate sorts control for a second variable, typically firm size (`mktcap_lag`), when forming portfolios on the main characteristic. We use the dependent variant introduced in Section [3](#sec:overview): stocks are first split into size buckets, then sorted into asset growth portfolios within each bucket, with returns averaged across the size dimension.
+Bivariate sorts control for a second variable, typically firm size (`mktcap_lag`), when forming portfolios on the main characteristic. We use the dependent variant introduced in Figure \@ref(fig:illustrate-portfolio-helper): stocks are first split into size buckets, then sorted into asset growth portfolios within each bucket, with returns averaged across the size dimension.
 
 ```{r customized-options}
 options_customized <- portfolio_sort_options(
@@ -1081,7 +1081,7 @@ Table \@ref(tab:momentum) shows that the holding period matters. With monthly re
  
 A long-short return is one summary of whether asset growth predicts the cross-section of returns. A complementary view comes from Fama-MacBeth regressions [@fama.1973], which estimate the average risk premium associated with a characteristic after running cross-sectional regressions period by period. \CRANpkg{tidyfinance} implements the standard procedure in `estimate_fama_macbeth()`, which takes a panel and a model formula, fits one cross-sectional ordinary least squares (OLS) regression per period, and aggregates the period-level coefficients into average risk premia with @newey.1987 standard errors. By default, these are the standard errors of `NeweyWest()` from \CRANpkg{sandwich} [@zeileis.2004]: the time series of coefficients is prewhitened with a first-order vector autoregression, and the bandwidth is selected automatically following @newey.1994.
 
-Here, we winsorize the AG signal at the 1st and 99th percentiles to keep extreme observations from dominating the cross-sectional regressions and pair it with log market capitalization as a size control and the lagged six-month momentum signal of Section [4](#sec:ag).
+Here, we winsorize the AG signal at the 1st and 99th percentiles to keep extreme observations from dominating the cross-sectional regressions and pair it with log market capitalization as a size control and the lagged six-month momentum signal.
  
 ```{r fama-macbeth-data}
 fm_data <- sorting_data |>
